@@ -1,0 +1,229 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>URBIPASS - Login</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      font-family: 'Inter', sans-serif;
+      background-color: #f5f7fb;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      min-height: 100vh;
+      padding: 20px;
+      animation: fadeIn 1.5s ease;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(20px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .container {
+      width: 100%;
+      max-width: 420px;
+      background: #fff;
+      padding: 30px 20px;
+      border-radius: 16px;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+      text-align: center;
+      animation: slideIn 1s ease;
+    }
+
+    @keyframes slideIn {
+      from { transform: scale(0.95); opacity: 0; }
+      to { transform: scale(1); opacity: 1; }
+    }
+
+    .logo img {
+      width: 60px;
+      margin-bottom: 10px;
+      animation: zoomIn 1.2s ease;
+    }
+
+    @keyframes zoomIn {
+      from { transform: scale(0.5); opacity: 0; }
+      to { transform: scale(1); opacity: 1; }
+    }
+
+    .logo h1 {
+      margin: 0;
+      font-size: 24px;
+      color: #1d1d1d;
+    }
+
+    .form {
+      margin-top: 30px;
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+    }
+
+    .form .input-icon {
+      position: relative;
+    }
+
+    .form .input-icon i {
+      position: absolute;
+      left: 12px;
+      top: 50%;
+      transform: translateY(-50%);
+      color: #999;
+    }
+
+    .form .input-icon input {
+      padding: 14px 14px 14px 40px;
+      border: 1px solid #ccc;
+      border-radius: 8px;
+      font-size: 16px;
+      width: 100%;
+    }
+
+    .error-message {
+      color: red;
+      font-size: 14px;
+      display: none;
+      text-align: left;
+      margin-top: 4px;
+    }
+
+    .remember {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 14px;
+      justify-content: start;
+    }
+
+    .button {
+      background: #ffcc00;
+      border: none;
+      padding: 14px;
+      font-size: 16px;
+      font-weight: bold;
+      border-radius: 8px;
+      cursor: pointer;
+      transition: background 0.3s ease;
+    }
+
+    .button:hover {
+      background: #e6b800;
+    }
+
+    .links {
+      margin-top: 15px;
+      font-size: 14px;
+      display: flex;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    .links a {
+      color: #1d1d1d;
+      text-decoration: none;
+    }
+
+    .image {
+      margin-top: 30px;
+      animation: fadeIn 2s ease;
+    }
+
+    .image img {
+      width: 100%;
+      max-width: 320px;
+      height: auto;
+    }
+
+    @media screen and (max-width: 480px) {
+      .container {
+        padding: 24px 16px;
+      }
+
+      .logo img {
+        width: 48px;
+      }
+
+      .logo h1 {
+        font-size: 20px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="logo">
+      <img src="img/logo-urbipass.png" alt="Logo URBIPASS">
+      <h1>URBIPASS</h1>
+    </div>
+
+    <form class="form" id="loginForm" novalidate>
+      <div class="input-icon">
+        <i class="fa fa-envelope"></i>
+        <input type="text" id="email" placeholder="Digite seu e-mail ou CPF" required>
+        <div class="error-message" id="emailError">Campo obrigatório.</div>
+      </div>
+
+      <div class="input-icon">
+        <i class="fa fa-lock"></i>
+        <input type="password" id="senha" placeholder="Digite sua senha" required>
+        <div class="error-message" id="senhaError">Campo obrigatório.</div>
+      </div>
+
+      <label class="remember">
+        <input type="checkbox"> Lembrar-me neste dispositivo
+      </label>
+
+      <button class="button" type="submit">Entrar</button>
+
+      <div class="links">
+        <a href="#">Esqueci minha senha</a>
+        <a href="registro.html">Criar conta</a>
+      </div>
+    </form>
+
+    <div class="image">
+      <img src="img/onibus-ilustracao.png" alt="Ilustração ônibus e motorista">
+    </div>
+  </div>
+
+  <script>
+    const form = document.getElementById('loginForm');
+    const email = document.getElementById('email');
+    const senha = document.getElementById('senha');
+    const emailError = document.getElementById('emailError');
+    const senhaError = document.getElementById('senhaError');
+
+    form.addEventListener('submit', function(event) {
+      let valid = true;
+
+      if (!email.value.trim()) {
+        emailError.style.display = 'block';
+        valid = false;
+      } else {
+        emailError.style.display = 'none';
+      }
+
+      if (!senha.value.trim()) {
+        senhaError.style.display = 'block';
+        valid = false;
+      } else {
+        senhaError.style.display = 'none';
+      }
+
+      if (!valid) {
+        event.preventDefault();
+      }
+    });
+  </script>
+</body>
+</html>

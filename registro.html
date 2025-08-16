@@ -1,0 +1,209 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>URBIPASS - Criar conta</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      font-family: 'Inter', sans-serif;
+      background-color: #f5f7fb;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: flex-start;
+      min-height: 100vh;
+      padding: 20px;
+      overflow-x: hidden;
+      animation: fadeInBody 1s ease-in;
+    }
+
+    @keyframes fadeInBody {
+      from { opacity: 0; }
+      to { opacity: 1; }
+    }
+
+    .container {
+      width: 100%;
+      max-width: 420px;
+      background: #fff;
+      padding: 30px 20px;
+      border-radius: 16px;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+      margin-top: 20px;
+      animation: fadeInUp 1.5s ease;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+
+    @keyframes fadeInUp {
+      0% { transform: translateY(80px); opacity: 0; }
+      100% { transform: translateY(0); opacity: 1; }
+    }
+
+    .image-top {
+      width: 100%;
+      max-width: 320px;
+      animation: slideDown 1.2s ease forwards;
+    }
+
+    @keyframes slideDown {
+      0% { transform: translateY(-120px); opacity: 0; }
+      100% { transform: translateY(0); opacity: 1; }
+    }
+
+    .image-top img {
+      width: 100%;
+      height: auto;
+    }
+
+    h2 {
+      text-align: center;
+      font-size: 24px;
+      margin: 24px 0;
+      color: #1d1d1d;
+    }
+
+    .form {
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+      width: 100%;
+    }
+
+    .form .input-icon {
+      position: relative;
+    }
+
+    .form .input-icon i {
+      position: absolute;
+      left: 12px;
+      top: 50%;
+      transform: translateY(-50%);
+      color: #999;
+    }
+
+    .form .input-icon input {
+      padding: 14px 14px 14px 40px;
+      border: 1px solid #ccc;
+      border-radius: 8px;
+      font-size: 16px;
+      width: 100%;
+    }
+
+    .error-message {
+      color: red;
+      font-size: 14px;
+      display: none;
+      text-align: left;
+      margin-top: 4px;
+    }
+
+    .button {
+      background: #ffcc00;
+      border: none;
+      padding: 14px;
+      font-size: 16px;
+      font-weight: bold;
+      border-radius: 8px;
+      cursor: pointer;
+      transition: background 0.3s ease;
+    }
+
+    .button:hover {
+      background: #e6b800;
+    }
+
+    .links {
+      margin-top: 15px;
+      font-size: 14px;
+      text-align: center;
+    }
+
+    .links a {
+      color: #1d1d1d;
+      text-decoration: none;
+    }
+
+    @media screen and (max-width: 480px) {
+      .container {
+        padding: 24px 16px;
+      }
+
+      h2 {
+        font-size: 20px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="image-top">
+      <img src="img/onibus-ilustracao.png" alt="Ilustração ônibus e motorista">
+    </div>
+
+    <h2>Criar Conta</h2>
+    <form class="form" id="registerForm" novalidate>
+      <div class="input-icon">
+        <i class="fa fa-user"></i>
+        <input type="text" id="nome" placeholder="Nome completo" required>
+        <div class="error-message" id="nomeError">Campo obrigatório.</div>
+      </div>
+
+      <div class="input-icon">
+        <i class="fa fa-envelope"></i>
+        <input type="email" id="email" placeholder="E-mail" required>
+        <div class="error-message" id="emailError">Campo obrigatório.</div>
+      </div>
+
+      <div class="input-icon">
+        <i class="fa fa-id-card"></i>
+        <input type="text" id="cpf" placeholder="CPF" required>
+        <div class="error-message" id="cpfError">Campo obrigatório.</div>
+      </div>
+
+      <div class="input-icon">
+        <i class="fa fa-lock"></i>
+        <input type="password" id="senha" placeholder="Senha" required>
+        <div class="error-message" id="senhaError">Campo obrigatório.</div>
+      </div>
+
+      <button class="button" type="submit">Registrar</button>
+
+      <div class="links">
+        <a href="login.html">Já tem uma conta? Faça login</a>
+      </div>
+    </form>
+  </div>
+
+  <script>
+    const form = document.getElementById('registerForm');
+    const fields = ["nome", "email", "cpf", "senha"];
+
+    form.addEventListener('submit', function(event) {
+      let valid = true;
+
+      fields.forEach(id => {
+        const input = document.getElementById(id);
+        const error = document.getElementById(id + 'Error');
+        if (!input.value.trim()) {
+          error.style.display = 'block';
+          valid = false;
+        } else {
+          error.style.display = 'none';
+        }
+      });
+
+      if (!valid) event.preventDefault();
+    });
+  </script>
+</body>
+</html>

@@ -1,0 +1,663 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>URBIPASS - Painel Principal</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <style>
+    * { box-sizing: border-box; }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      font-family: 'Inter', sans-serif;
+      background-color: #f5f7fb;
+      min-height: 100vh;
+      overflow-y: auto;
+    }
+
+    @keyframes fadeInBody { from { opacity: 0; } to { opacity: 1; } }
+    body { animation: fadeInBody 1s ease-in; }
+
+    header {
+      background-color: #fff;
+      padding: 20px;
+      text-align: center;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
+      position: sticky; top: 0; z-index: 100;
+    }
+    header h1 { margin: 0; font-size: 24px; color: #1d1d1d; }
+
+    .greeting { font-size: 20px; margin: 20px 0; color: #1d1d1d; text-align: center; }
+
+    .container { width: 100%; max-width: 1400px; margin: 0 auto; padding: 20px; }
+    @media (max-width:1023px){ .container{ padding-bottom: 100px; } }
+
+    .layout-grid { display: flex; flex-direction: column; gap: 10px; }
+    @media (min-width:1024px){
+      .layout-grid { display: grid; grid-template-columns: 1fr 3fr 1fr; gap: 10px; }
+    }
+
+    .card {
+      background: #fff; border-radius: 16px; box-shadow: 0 8px 20px rgba(0, 0, 0, 0.06);
+      padding: 16px; margin-bottom: 10px; display:flex; flex-direction:column; align-items:center; justify-content:space-between;
+      animation: fadeInUp .7s ease both; aspect-ratio: 16 / 9; height: auto; text-align: center;
+    }
+    .card h3 {
+      margin: 0 0 10px; font-size: 15px; color: #0066FF; display: flex; align-items: center; gap: 8px; justify-content: center; cursor: pointer;
+    }
+    .card h3 i { color: #ffcc00; }
+    .card p { margin: 0; font-size: 13px; color: #333; }
+    .card img { width: 100%; max-width: 1000px; margin-top: 8px; }
+
+    .map { display: none; }
+    @media (min-width:1024px){
+      .map{
+        display: block; background: url('img/mapa-exemplo.png') center/cover no-repeat;
+        height: 620px; width: 100%; border-radius: 16px; box-shadow: 0 8px 20px rgba(0,0,0,0.06);
+      }
+    }
+
+    .alerts{
+      background:#fff; padding:16px; border-radius:16px; box-shadow:0 8px 20px rgba(0,0,0,0.06);
+      margin-top:30px; animation: fadeInUp 1s ease both;
+    }
+    .alerts h4{ margin:0 0 10px; color:#cc0000; font-size:16px; }
+    .alerts ul{ padding-left:20px; color:#444; font-size:14px; }
+
+    .bottom-nav{
+      position: fixed; bottom:0; left:0; right:0; background:#fff;
+      padding:10px 0; display:flex; justify-content:space-around; border-top:1px solid #ccc; z-index:200;
+    }
+    .bottom-nav a{ color:#0066FF; text-decoration:none; font-size:14px; text-align:center; }
+    .bottom-nav a i{ display:block; font-size:20px; margin-bottom:4px; color:#A9A9A9; }
+
+    .menu-desktop{ display:none; }
+    .side-menu{
+      position: fixed; top:70px; right:-200px; width:200px; background:#fff; box-shadow:-2px 0 10px rgba(0,0,0,0.1);
+      transition:right .3s ease; z-index:150; padding:20px;
+    }
+    .side-menu.open{ right:0; }
+    .side-menu a{ display:block; color:#A9A9A9; text-decoration:none; margin-bottom:15px; font-size:16px; }
+    @media (min-width:1024px){
+      .menu-desktop{ display:block; position:fixed; top:20px; right:20px; z-index:200; }
+      .menu-desktop button{ background:none; border:none; font-size:24px; cursor:pointer; color:#333; }
+      .bottom-nav{ display:none; }
+    }
+
+    /* ====== PAINEL CENTRAL ====== */
+    #mapContainer{
+      transition: opacity .3s ease; padding:30px; border-radius:16px; box-shadow:0 8px 20px rgba(0,0,0,0.06);
+      height:620px; overflow-y:auto; display:flex; justify-content:center; align-items:center; animation:fadeInUp .7s ease both; background:#fff;
+    }
+
+    .panel{
+      width:100%; max-width:760px; background:#fff; border:1px solid #e7ebf3; border-radius:12px;
+      box-shadow:0 6px 18px rgba(0,0,0,0.05); padding:16px;
+    }
+    .panel h2{
+      margin:0 0 6px; font-size:18px; color:#0066FF; display:flex; align-items:center; gap:8px; flex-wrap:wrap;
+    }
+    .helper{ font-size:12px; color:#5b6b8a; margin-top:-2px; }
+    .row{ display:flex; gap:10px; flex-wrap:wrap; }
+    .field{ display:flex; flex-direction:column; gap:6px; min-width:200px; flex:1; }
+    .field label{ font-size:12px; color:#5b6b8a; }
+    .field input, .field select{
+      padding:12px; border:1px solid #dfe4ee; border-radius:10px; font-size:14px; background:#fff;
+    }
+
+    .btn{
+      border:0; border-radius:10px; padding:12px 16px; cursor:pointer; font-weight:700; font-size:14px;
+      display:inline-flex; align-items:center; gap:8px; transition:.15s ease-in-out;
+    }
+    .btn-primary{ background:#0066FF; color:#fff; }
+    .btn-primary:hover{ background:#0050cc; }
+    .btn-ghost{ background:#f2f5fb; color:#1d1d1d; border:1px solid #e7ebf3; }
+    .btn-ghost:hover{ background:#e9eef9; }
+
+    .chips{ display:flex; gap:8px; flex-wrap:wrap; }
+    .chip{ border:1px solid #cfe0ff; background:#eef4ff; color:#2a64ff; padding:8px 12px; border-radius:999px; font-size:13px; cursor:pointer; }
+
+    .panel-scroll{ max-height: 280px; overflow-y:auto; padding-top:10px; border-top:1px solid #eef1f6; }
+
+    .list{ display:grid; gap:10px; }
+    .item{
+      background:#fff; border:1px solid #e7ebf3; border-radius:10px; padding:12px;
+      display:flex; align-items:center; justify-content:space-between; gap:12px;
+    }
+    .item h4{ margin:0 0 4px; font-size:14px; color:#1e2a3a; }
+    .item p{ margin:0; font-size:12px; color:#5b6b8a; }
+    .badge{ font-size:11px; padding:4px 8px; border-radius:999px; border:1px solid #e7ebf3; background:#f8fafc; }
+    .badge.ok{ background:#eafff2; color:#0a7e39; border-color:#c8f3d9; }
+    .badge.warn{ background:#fff7e6; color:#8a5a00; border-color:#ffe0a3; }
+
+    /* URBIPASS */
+    .saldo-box{ border:1px solid #e7ebf3; border-radius:12px; padding:12px; margin:8px 0; display:grid; gap:6px; }
+    .saldo-label{ font-size:12px; color:#5b6b8a; }
+    .saldo-valor{ font-size:32px; font-weight:700; color:#0066FF; }
+
+    .extrato{ list-style:none; padding:0; margin:0; }
+    .extrato li{ padding:10px 0; border-bottom:1px dashed #e7ebf3; display:flex; justify-content:space-between; font-size:14px; }
+    .credit{ color:#0a7e39; } .debit{ color:#8a0000; }
+
+    @keyframes fadeInUp { from{ opacity:0; transform:translateY(20px);} to{ opacity:1; transform:translateY(0);} }
+
+    .voltar{
+      margin-top:8px; background-color:#f5f7fb; color:#333; padding:10px 20px;
+      border:2px solid #ccc; border-radius:8px; font-size:14px; cursor:pointer; transition: background-color .3s, border-color .3s;
+    }
+    .voltar:hover{ background-color:#e0e0e0; border-color:#999; }
+  </style>
+</head>
+<body>
+  <header><h1><i class="fas fa-bus"></i> URBIPASS </h1></header>
+
+  <div class="menu-desktop">
+    <button onclick="toggleMenu()"><i class="fas fa-bars"></i></button>
+  </div>
+
+  <div class="side-menu" id="sideMenu">
+    <a href="#"><i class="fas fa-home"></i> Início</a>
+    <a href="#"><i class="fas fa-map"></i> Mapa</a>
+    <a href="#"><i class="fas fa-wallet"></i> Carteira</a>
+    <a href="#"><i class="fas fa-cog"></i> Perfil</a>
+  </div>
+
+  <main class="container">
+    <div class="greeting">Boa tarde, Vitor! Para onde vamos hoje?</div>
+
+    <div class="layout-grid">
+      <div>
+        <div class="card">
+          <h3><i class="fas fa-route"></i> Ver rotas</h3>
+          <p>Veja as melhores rotas em tempo real com sugestões inteligentes.</p>
+          <img src="img/ver-rotas.png" alt="Rotas">
+        </div>
+
+        <div class="card">
+          <h3><i class="fas fa-wallet"></i> URBIPASS</h3>
+          <p>Consulte seu saldo, histórico de viagens e configure recargas.</p>
+          <img src="img/meu-urbipass.png" alt="Carteira">
+        </div>
+      </div>
+
+      <div class="map" id="mapContainer"></div>
+
+      <div>
+        <div class="card">
+          <h3><i class="fas fa-bus"></i> Meus ônibus</h3>
+          <p>Acompanhe seus ônibus favoritos com status ao vivo.</p>
+          <img src="img/meu-onibus.png" alt="Ônibus">
+        </div>
+
+        <div class="card">
+          <h3><i class="fas fa-calendar-alt"></i> Planejar</h3>
+          <p>Planeje sua próxima jornada com horários e integrações.</p>
+          <img src="img/planejar-viagem.png" alt="Planejar viagem">
+        </div>
+      </div>
+    </div>
+
+    <div class="alerts">
+      <h4>🚨 Alertas</h4>
+      <ul>
+        <li>Linha 3 está em manutenção nesta tarde.</li>
+        <li>Evento no centro – desvios nas linhas 5 e 7.</li>
+        <li>Você recebeu 10% de bônus na última recarga.</li>
+      </ul>
+    </div>
+  </main>
+
+  <div class="bottom-nav">
+    <a href="#"><i class="fas fa-home"></i><span>Início</span></a>
+    <a href="#"><i class="fas fa-map"></i><span>Mapa</span></a>
+    <a href="#"><i class="fas fa-wallet"></i><span>Carteira</span></a>
+    <a href="#"><i class="fas fa-cog"></i><span>Perfil</span></a>
+  </div>
+
+  <script>
+    function toggleMenu() {
+      document.getElementById('sideMenu').classList.toggle('open');
+    }
+
+    // Saudações
+    const greetingEl = document.querySelector(".greeting");
+    const hour = new Date().getHours();
+    greetingEl.textContent = `${hour>=5&&hour<12?'Bom dia':hour>=12&&hour<18?'Boa tarde':'Boa noite'}, Vitor! Para onde vamos hoje?`;
+
+    const mapContainer = document.getElementById("mapContainer");
+    const layoutGrid = document.querySelector(".layout-grid");
+
+    function fadeTransition(callback) {
+      mapContainer.style.opacity = "0";
+      setTimeout(() => { callback(); mapContainer.style.opacity = "1"; }, 250);
+    }
+
+    function showMapaPadrao() {
+      layoutGrid.style.display = window.innerWidth < 1024 ? "flex" : "grid";
+      mapContainer.style.display = "flex";
+      mapContainer.style.background = "url('img/mapa-exemplo.png') center/cover no-repeat";
+      mapContainer.innerHTML = "";
+    }
+
+    // Helpers painel
+    function setPanel(html){
+      mapContainer.innerHTML = '';
+      const panel = document.createElement('div');
+      panel.className = 'panel';
+      panel.innerHTML = html;
+      mapContainer.appendChild(panel);
+      mapContainer.scrollTop = 0;
+    }
+    const brl = v => (v||0).toLocaleString('pt-BR',{style:'currency', currency:'BRL'});
+    const hojeBR = () => { const d=new Date(); return String(d.getDate()).padStart(2,'0')+'/'+String(d.getMonth()+1).padStart(2,'0')+'/'+d.getFullYear(); };
+
+    /* ===== URBIPASS (simples) ===== */
+    let saldo = 82.50;
+    let extrato = [
+      { tipo:'credit', valor:50.00, desc:'Depósito', data:'05/08/2025' },
+      { tipo:'debit', valor:4.50, desc:'Viagem Linha 7', data:'04/08/2025' },
+      { tipo:'debit', valor:4.50, desc:'Viagem Linha 3', data:'03/08/2025' },
+      { tipo:'credit', valor:20.00, desc:'Bônus', data:'01/08/2025' },
+    ];
+
+    function showURBIPASS() {
+      fadeTransition(() => {
+        mapContainer.style.display = "flex";
+        mapContainer.style.background = "#fff";
+        setPanel(`
+          <h2><i class="fas fa-wallet"></i> Meu URBIPASS</h2>
+          <p class="helper">Veja seu saldo e recarregue em poucos passos.</p>
+
+          <div class="saldo-box">
+            <div class="saldo-label">Saldo disponível</div>
+            <div class="saldo-valor" id="saldoAtual">${brl(saldo)}</div>
+          </div>
+
+          <div class="helper" style="margin-top:8px;">Recarga rápida</div>
+          <div class="chips" style="margin:8px 0 2px;">
+            <button class="chip" onclick="escolherPagamento(20)">+ ${brl(20)}</button>
+            <button class="chip" onclick="escolherPagamento(50)">+ ${brl(50)}</button>
+            <button class="chip" onclick="escolherPagamento(100)">+ ${brl(100)}</button>
+          </div>
+
+          <div class="row" style="margin-top:10px;">
+            <div class="field">
+              <label for="valorOutro">Outro valor</label>
+              <input id="valorOutro" placeholder="Ex.: 30,00" inputmode="decimal">
+            </div>
+            <button class="btn btn-primary" onclick="continuarOutroValor()"><i class="fas fa-circle-arrow-right"></i> Continuar</button>
+          </div>
+
+          <div class="row" style="margin-top:12px;">
+            <button class="btn btn-ghost" onclick="showExtrato()"><i class="fas fa-receipt"></i> Ver extrato</button>
+          </div>
+        `);
+
+        document.getElementById('valorOutro').addEventListener('keydown',(e)=>{ if(e.key==='Enter'){ e.preventDefault(); continuarOutroValor(); }});
+      });
+    }
+    function continuarOutroValor(){
+      const raw = (document.getElementById('valorOutro').value||'').trim().replace(/\./g,'').replace(',','.');
+      const v = parseFloat(raw);
+      if(isNaN(v) || v<=0){ alert('Informe um valor válido.'); return; }
+      escolherPagamento(v);
+    }
+    function escolherPagamento(valor){
+      setPanel(`
+        <h2><i class="fas fa-coins"></i> Pagamento</h2>
+        <p class="helper">Valor selecionado: <b>${brl(valor)}</b>. Escolha a forma de pagamento (simulação).</p>
+        <div class="row">
+          <button class="btn btn-primary" onclick="pagamentoPIX(${valor})"><i class="fas fa-qrcode"></i> PIX</button>
+          <button class="btn btn-primary" onclick="pagamentoCartao(${valor})"><i class="fas fa-credit-card"></i> Cartão</button>
+          <button class="btn btn-ghost" onclick="showURBIPASS()"><i class="fas fa-arrow-left"></i> Voltar</button>
+        </div>
+      `);
+    }
+    function pagamentoPIX(valor){
+      setPanel(`
+        <h2><i class="fas fa-qrcode"></i> PIX</h2>
+        <p class="helper">Escaneie o QR (mock) e depois confirme.</p>
+        <div class="row" style="align-items:center;">
+          <img src="img/qrcode-pix.png" alt="QR Code PIX" style="width:160px;height:160px;border:1px solid #e7ebf3;border-radius:8px;background:#fff;">
+          <div>
+            <div class="helper" style="margin:0;">Valor</div>
+            <div style="font-size:18px;font-weight:700;margin-bottom:8px;">${brl(valor)}</div>
+            <button class="btn btn-primary" onclick="confirmarPagamento(${valor}, 'PIX')"><i class="fas fa-check"></i> Já paguei</button>
+            <button class="btn btn-ghost" onclick="escolherPagamento(${valor})"><i class="fas fa-arrow-left"></i> Voltar</button>
+          </div>
+        </div>
+      `);
+    }
+    function pagamentoCartao(valor){
+      setPanel(`
+        <h2><i class="fas fa-credit-card"></i> Cartão</h2>
+        <p class="helper">Simulação de pagamento com cartão.</p>
+        <div class="row">
+          <button class="btn btn-primary" onclick="confirmarPagamento(${valor}, 'Cartão')"><i class="fas fa-money-check-dollar"></i> Pagar agora</button>
+          <button class="btn btn-ghost" onclick="escolherPagamento(${valor})"><i class="fas fa-arrow-left"></i> Voltar</button>
+        </div>
+      `);
+    }
+    function confirmarPagamento(valor, metodo){
+      saldo = +(saldo + valor).toFixed(2);
+      extrato.unshift({ tipo:'credit', valor, desc:`Depósito ${metodo}`, data: hojeBR() });
+      setPanel(`
+        <h2>✅ Pagamento confirmado</h2>
+        <p class="helper">Adicionamos <b>${brl(valor)}</b> ao seu saldo.</p>
+        <div class="saldo-box">
+          <div class="saldo-label">Saldo atual</div>
+          <div class="saldo-valor">${brl(saldo)}</div>
+        </div>
+        <div class="row">
+          <button class="btn btn-primary" onclick="showExtrato()"><i class="fas fa-receipt"></i> Ver extrato</button>
+          <button class="btn btn-ghost" onclick="showURBIPASS()"><i class="fas fa-wallet"></i> Voltar ao URBIPASS</button>
+        </div>
+      `);
+    }
+    function showExtrato(){
+      setPanel(`
+        <h2><i class="fas fa-receipt"></i> Extrato</h2>
+        <div class="panel-scroll" style="margin-top:6px;">
+          <ul class="extrato">
+            ${extrato.map(e=>`
+              <li>
+                <span>${e.data} — ${e.desc}</span>
+                <b class="${e.tipo==='credit'?'credit':'debit'}">${e.tipo==='credit'?'+':'−'} ${brl(e.valor)}</b>
+              </li>
+            `).join('')}
+          </ul>
+        </div>
+        <div class="row" style="margin-top:10px;">
+          <button class="btn btn-ghost" onclick="showURBIPASS()"><i class="fas fa-arrow-left"></i> Voltar</button>
+        </div>
+      `);
+    }
+
+    /* ===== VER ROTAS (simples, sem traçado) ===== */
+    function showVerRotas(){
+      fadeTransition(() => {
+        mapContainer.style.display = "flex";
+        mapContainer.style.background = "#fff";
+        setPanel(`
+          <h2><i class="fas fa-route"></i> Ver rotas</h2>
+          <p class="helper">1) Origem e destino • 2) Buscar • 3) Ver no mapa</p>
+
+          <div class="row">
+            <div class="field">
+              <label for="origem">Origem</label>
+              <input id="origem" placeholder="Ex.: Praça Central">
+            </div>
+            <div class="field">
+              <label for="destino">Destino</label>
+              <input id="destino" placeholder="Ex.: Fatec Franca">
+            </div>
+          </div>
+
+          <div class="row" style="margin-top:10px;">
+            <button id="buscarBtn" class="btn btn-primary"><i class="fas fa-magnifying-glass"></i> Buscar</button>
+            <button class="btn btn-ghost" onclick="showMapaPadrao()"><i class="fas fa-map"></i> Mapa padrão</button>
+          </div>
+
+          <div class="panel-scroll" style="margin-top:12px;">
+            <div id="listaRotas" class="list"></div>
+          </div>
+        `);
+
+        document.getElementById('buscarBtn').addEventListener('click', listarRotas);
+        ['origem','destino'].forEach(id=>{
+          const el = document.getElementById(id);
+          el.addEventListener('keydown', (e)=>{ if(e.key==='Enter'){ e.preventDefault(); listarRotas(); }});
+        });
+      });
+    }
+    function listarRotas(){
+      const o = (document.getElementById('origem').value||'').trim();
+      const d = (document.getElementById('destino').value||'').trim();
+      if(!o || !d){ alert('Informe origem e destino.'); return; }
+      const rotas = [
+        { id:'R1', titulo:'Linha 3 + Integração 12', tempo:25, aPe:'5 min', status:'ok', detalhe:'Linha 3 → Terminal Centro • Integração 12 → Fatec' },
+        { id:'R2', titulo:'Linha Direta 7', tempo:30, aPe:'2 min', status:'warn', detalhe:'Direto • Atraso próximo ao Centro' },
+        { id:'R3', titulo:'Linha 5 + Integração 4', tempo:28, aPe:'9 min', status:'ok', detalhe:'Linha 5 → Terminal Norte • Integração 4 → Fatec' },
+      ];
+      const lista = document.getElementById('listaRotas');
+      lista.innerHTML = rotas.map(r=>`
+        <div class="item">
+          <div>
+            <h4>${r.titulo} <span class="badge ${r.status==='ok'?'ok':'warn'}">${r.status==='ok'?'Estável':'Atraso'}</span></h4>
+            <p>⏱️ ${r.tempo} min • 🧍‍♂️ Caminhada ${r.aPe}</p>
+            <p>${r.detalhe}</p>
+          </div>
+          <button class="btn btn-primary" onclick="mostrarNoMapa('${r.id}')"><i class="fas fa-map-location-dot"></i> Ver no mapa</button>
+        </div>
+      `).join('');
+    }
+    function mostrarNoMapa(id){
+      fadeTransition(() => {
+        mapContainer.style.background = "url('img/rota-exemplo.png') center/cover no-repeat";
+        setPanel(`
+          <h2><i class="fas fa-map-location-dot"></i> Rota ${id}</h2>
+          <p class="helper">Exibição ilustrativa (sem traçado real).</p>
+          <div class="row">
+            <button class="btn btn-primary" onclick="showVerRotas()"><i class="fas fa-list"></i> Voltar às rotas</button>
+            <button class="btn btn-ghost" onclick="showMapaPadrao()"><i class="fas fa-map"></i> Mapa padrão</button>
+          </div>
+        `);
+      });
+    }
+
+    /* ===== MEUS ÔNIBUS (novo) ===== */
+    function getOnibusFavs(){
+      try{ return JSON.parse(localStorage.getItem('onibus_favs')||'[]'); }catch{ return []; }
+    }
+    function setOnibusFavs(arr){ localStorage.setItem('onibus_favs', JSON.stringify(arr)); }
+    function seedOnibus(){
+      let arr = getOnibusFavs();
+      if(arr.length===0){
+        arr = [
+          { codigo:'L7', nome:'Direta Centro', notif:true, status:'ok', prox:'6 min' },
+          { codigo:'L3', nome:'Terminal Centro', notif:false, status:'warn', prox:'12 min' },
+          { codigo:'I12', nome:'Integração Norte', notif:true, status:'ok', prox:'4 min' },
+        ];
+        setOnibusFavs(arr);
+      }
+    }
+    function showMeusOnibus(){
+      seedOnibus();
+      fadeTransition(()=>{
+        mapContainer.style.display="flex";
+        mapContainer.style.background="#fff";
+        setPanel(`
+          <h2><i class="fas fa-bus"></i> Meus ônibus</h2>
+          <p class="helper">Acompanhe suas linhas favoritas e o próximo horário (mock).</p>
+
+          <div class="row">
+            <div class="field">
+              <label for="novoCodigo">Linha (código ou nome)</label>
+              <input id="novoCodigo" placeholder="Ex.: L10 - Bairro Sul">
+            </div>
+            <button class="btn btn-primary" onclick="addOnibusFavorito()"><i class="fas fa-plus"></i> Adicionar</button>
+          </div>
+
+          <div class="panel-scroll" style="margin-top:12px;">
+            <div id="listaOnibus" class="list"></div>
+          </div>
+        `);
+        renderOnibusList();
+        document.getElementById('novoCodigo').addEventListener('keydown',(e)=>{ if(e.key==='Enter'){ e.preventDefault(); addOnibusFavorito(); }});
+      });
+    }
+    function renderOnibusList(){
+      const lista = document.getElementById('listaOnibus');
+      const favs = getOnibusFavs();
+      if(!lista) return;
+      if(favs.length===0){
+        lista.innerHTML = `<div class="item"><div><h4>Nenhuma linha adicionada</h4><p>Use o campo acima para incluir suas linhas favoritas.</p></div></div>`;
+        return;
+      }
+      lista.innerHTML = favs.map((b,i)=>`
+        <div class="item">
+          <div>
+            <h4>${b.codigo} — ${b.nome} <span class="badge ${b.status==='ok'?'ok':'warn'}">${b.status==='ok'?'Estável':'Atraso'}</span></h4>
+            <p>🕒 Próximo: ${b.prox} • 🔔 Notificações: ${b.notif?'Ativas':'Desativadas'}</p>
+          </div>
+          <div class="row" style="gap:6px;">
+            <button class="btn btn-ghost" onclick="toggleNotif(${i})"><i class="fas fa-bell"></i></button>
+            <button class="btn btn-primary" onclick="mostrarOnibusNoMapa('${b.codigo}')"><i class="fas fa-map-location-dot"></i></button>
+            <button class="btn btn-ghost" onclick="removerOnibus(${i})"><i class="fas fa-trash"></i></button>
+          </div>
+        </div>
+      `).join('');
+    }
+    function addOnibusFavorito(){
+      const inp = document.getElementById('novoCodigo');
+      const v = (inp.value||'').trim();
+      if(!v){ alert('Informe a linha.'); return; }
+      const [codigo, ...rest] = v.split('-');
+      const nome = (rest.join('-')||'Sem nome').trim();
+      const favs = getOnibusFavs();
+      favs.unshift({ codigo: codigo.trim(), nome, notif:true, status: Math.random()>0.3?'ok':'warn', prox: `${Math.floor(Math.random()*10)+3} min` });
+      setOnibusFavs(favs.slice(0,10));
+      inp.value = '';
+      renderOnibusList();
+    }
+    function removerOnibus(i){
+      const favs = getOnibusFavs(); favs.splice(i,1); setOnibusFavs(favs); renderOnibusList();
+    }
+    function toggleNotif(i){
+      const favs = getOnibusFavs(); favs[i].notif = !favs[i].notif; setOnibusFavs(favs); renderOnibusList();
+    }
+    function mostrarOnibusNoMapa(codigo){
+      fadeTransition(()=>{
+        mapContainer.style.background = "url('img/rota-exemplo.png') center/cover no-repeat";
+        setPanel(`
+          <h2><i class="fas fa-map-location-dot"></i> Linha ${codigo}</h2>
+          <p class="helper">Visualização ilustrativa (sem traçado real).</p>
+          <div class="row">
+            <button class="btn btn-primary" onclick="showMeusOnibus()"><i class="fas fa-list"></i> Voltar</button>
+            <button class="btn btn-ghost" onclick="showMapaPadrao()"><i class="fas fa-map"></i> Mapa padrão</button>
+          </div>
+        `);
+      });
+    }
+
+    /* ===== PLANEJAR VIAGEM (novo) ===== */
+    function showPlanejar(){
+      fadeTransition(()=>{
+        mapContainer.style.display="flex";
+        mapContainer.style.background="#fff";
+        setPanel(`
+          <h2><i class="fas fa-calendar-alt"></i> Planejar viagem</h2>
+          <p class="helper">Defina origem/destino e quando deseja sair ou chegar.</p>
+
+          <div class="row">
+            <div class="field">
+              <label for="plOrigem">Origem</label>
+              <input id="plOrigem" placeholder="Ex.: Terminal Norte">
+            </div>
+            <div class="field">
+              <label for="plDestino">Destino</label>
+              <input id="plDestino" placeholder="Ex.: Fatec Franca">
+            </div>
+          </div>
+
+          <div class="row" style="margin-top:8px;">
+            <div class="field" style="min-width:160px;">
+              <label for="plTipo">Tipo</label>
+              <select id="plTipo">
+                <option value="partida">Partir em</option>
+                <option value="chegada">Chegar até</option>
+              </select>
+            </div>
+            <div class="field" style="min-width:200px;">
+              <label for="plDataHora">Data e hora</label>
+              <input id="plDataHora" type="datetime-local">
+            </div>
+            <button class="btn btn-primary" onclick="buscarPlanejamento()"><i class="fas fa-magnifying-glass"></i> Buscar</button>
+            <button class="btn btn-ghost" onclick="showMapaPadrao()"><i class="fas fa-map"></i> Mapa padrão</button>
+          </div>
+
+          <div class="panel-scroll" style="margin-top:12px;">
+            <div id="listaPlan" class="list"></div>
+          </div>
+        `);
+
+        ['plOrigem','plDestino','plDataHora'].forEach(id=>{
+          const el = document.getElementById(id);
+          el.addEventListener('keydown',(e)=>{ if(e.key==='Enter'){ e.preventDefault(); buscarPlanejamento(); }});
+        });
+      });
+    }
+    function buscarPlanejamento(){
+      const o = (document.getElementById('plOrigem').value||'').trim();
+      const d = (document.getElementById('plDestino').value||'').trim();
+      if(!o || !d){ alert('Informe origem e destino.'); return; }
+
+      const tipo = document.getElementById('plTipo').value; // partida|chegada
+      const dtRaw = document.getElementById('plDataHora').value;
+      const base = dtRaw ? new Date(dtRaw) : new Date();
+
+      // mocks de duração
+      const duracoes = [25, 30, 32];
+      const opcs = duracoes.map((min, idx)=>{
+        let saida = new Date(base);
+        let chegada = new Date(base);
+        if(tipo==='partida'){ chegada = new Date(base.getTime() + min*60000); }
+        else { saida   = new Date(base.getTime() - min*60000); }
+        const hhmm = d=>`${String(d.getHours()).padStart(2,'0')}:${String(d.getMinutes()).padStart(2,'0')}`;
+        const rotulo = idx===0 ? 'Linha 3 + Integração 12' : idx===1 ? 'Linha Direta 7' : 'Linha 5 + Integração 4';
+        const status = idx===1 ? 'warn' : 'ok';
+        return {
+          id:`P${idx+1}`, titulo: rotulo, saida: hhmm(saida), chegada: hhmm(chegada),
+          duracao: `${min} min`, detalhe: tipo==='partida' ? `Saída ${hhmm(saida)} • Chegada ${hhmm(chegada)}` : `Chegar ${hhmm(chegada)} • Saída ${hhmm(saida)}`,
+          status
+        };
+      });
+
+      const lista = document.getElementById('listaPlan');
+      lista.innerHTML = opcs.map(op=>`
+        <div class="item">
+          <div>
+            <h4>${op.titulo} <span class="badge ${op.status==='ok'?'ok':'warn'}">${op.status==='ok'?'Estável':'Atraso'}</span></h4>
+            <p>🕒 ${op.detalhe} • ⏱️ ${op.duracao}</p>
+          </div>
+          <div class="row" style="gap:6px;">
+            <button class="btn btn-primary" onclick="mostrarPlanoNoMapa('${op.id}')"><i class="fas fa-map-location-dot"></i></button>
+            <button class="btn btn-ghost" onclick="salvarLembrete('${op.id}')"><i class="fas fa-bell"></i></button>
+          </div>
+        </div>
+      `).join('');
+    }
+    function mostrarPlanoNoMapa(id){
+      fadeTransition(()=>{
+        mapContainer.style.background = "url('img/rota-exemplo.png') center/cover no-repeat";
+        setPanel(`
+          <h2><i class="fas fa-map-location-dot"></i> Plano ${id}</h2>
+          <p class="helper">Exibição ilustrativa (sem traçado real).</p>
+          <div class="row">
+            <button class="btn btn-primary" onclick="showPlanejar()"><i class="fas fa-list"></i> Voltar</button>
+            <button class="btn btn-ghost" onclick="showMapaPadrao()"><i class="fas fa-map"></i> Mapa padrão</button>
+          </div>
+        `);
+      });
+    }
+    function salvarLembrete(id){ alert('Lembrete salvo (simulação).'); }
+
+    // Clique nos cards
+    document.querySelectorAll(".card h3").forEach(card => {
+      card.addEventListener("click", () => {
+        const t = card.textContent;
+        if (t.includes("URBIPASS")) { showURBIPASS(); mapContainer.scrollIntoView({ behavior: "smooth" }); }
+        if (t.includes("Ver rotas")) { showVerRotas(); mapContainer.scrollIntoView({ behavior: "smooth" }); }
+        if (t.includes("Meus ônibus")) { showMeusOnibus(); mapContainer.scrollIntoView({ behavior: "smooth" }); }
+        if (t.includes("Planejar")) { showPlanejar(); mapContainer.scrollIntoView({ behavior: "smooth" }); }
+      });
+    });
+
+    // Inicial
+    showMapaPadrao();
+  </script>
+</body>
+</html>

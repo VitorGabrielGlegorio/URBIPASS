@@ -1,0 +1,304 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>URBIPASS - Painel Principal</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <style>
+    * { box-sizing: border-box; }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      font-family: 'Inter', sans-serif;
+      background-color: #f5f7fb;
+      min-height: 100vh;
+      overflow-y: auto;
+    }
+
+    @keyframes fadeInBody {
+      from { opacity: 0; }
+      to { opacity: 1; }
+    }
+
+    body {
+      animation: fadeInBody 1s ease-in;
+    }
+
+    header {
+      background-color: #fff;
+      padding: 20px;
+      text-align: center;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
+      position: sticky;
+      top: 0;
+      z-index: 100;
+    }
+
+    header h1 {
+      margin: 0;
+      font-size: 24px;
+      color: #1d1d1d;
+    }
+
+    .greeting {
+      font-size: 20px;
+      margin: 20px 0;
+      color: #1d1d1d;
+      text-align: center;
+    }
+
+    .container {
+      width: 100%;
+      max-width: 1400px;
+      margin: 0 auto;
+      padding: 20px;
+    }
+
+    /* CORREÇÃO: espaço extra no mobile para permitir rolar até o fim */
+    @media screen and (max-width: 1023px) {
+      .container {
+        padding-bottom: 100px;
+      }
+    }
+
+    .layout-grid {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    @media screen and (min-width: 1024px) {
+      .layout-grid {
+        display: grid;
+        grid-template-columns: 1fr 3fr 1fr;
+        gap: 10px;
+      }
+    }
+
+    .card {
+      background: #fff;
+      border-radius: 16px;
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.06);
+      padding: 16px;
+      margin-bottom: 10px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: space-between;
+      animation: fadeInUp 0.7s ease both;
+      aspect-ratio: 16 / 9;
+      height: auto;
+      text-align: center;
+    }
+
+    .card h3 {
+      margin: 0;
+      font-size: 15px;
+      color: #0066FF;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 10px;
+      justify-content: center;
+    }
+
+    .card h3 i { color: #ffcc00; }
+
+    .card p {
+      margin: 0;
+      font-size: 13px;
+      color: #333;
+    }
+
+    .card img {
+      width: 100%;
+      max-width: 1000px;
+      margin-top: 8px;
+    }
+
+    .map {
+      display: none;
+    }
+
+    @media screen and (min-width: 1024px) {
+      .map {
+        display: block;
+        background: url('img/mapa-exemplo.png') center/cover no-repeat;
+        height: 620px;
+        width: 100%;
+        border-radius: 16px;
+        box-shadow: 0 8px 20px rgba(0,0,0,0.06);
+      }
+    }
+
+    .alerts {
+      background: #fff;
+      padding: 16px;
+      border-radius: 16px;
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.06);
+      margin-top: 30px;
+      animation: fadeInUp 1s ease both;
+    }
+
+    .alerts h4 {
+      margin: 0 0 10px;
+      color: #cc0000;
+      font-size: 16px;
+    }
+
+    .alerts ul {
+      padding-left: 20px;
+      color: #444;
+      font-size: 14px;
+    }
+
+    .bottom-nav {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      background: #fff;
+      padding: 10px 0;
+      display: flex;
+      justify-content: space-around;
+      border-top: 1px solid #ccc;
+      z-index: 200;
+    }
+
+    .bottom-nav a {
+      color: #0066FF;
+      text-decoration: none;
+      font-size: 14px;
+      text-align: center;
+    }
+
+    .bottom-nav a i {
+      display: block;
+      font-size: 20px;
+      margin-bottom: 4px;
+      color: #A9A9A9;
+    }
+
+    .menu-desktop { display: none; }
+
+    .side-menu {
+      position: fixed;
+      top: 70px;
+      right: -200px;
+      width: 200px;
+      background: #fff;
+      box-shadow: -2px 0 10px rgba(0, 0, 0, 0.1);
+      transition: right 0.3s ease;
+      z-index: 150;
+      padding: 20px;
+    }
+
+    .side-menu.open { right: 0; }
+
+    .side-menu a {
+      display: block;
+      color: #A9A9A9;
+      text-decoration: none;
+      margin-bottom: 15px;
+      font-size: 16px;
+    }
+
+    @media screen and (min-width: 1024px) {
+      .menu-desktop {
+        display: block;
+        position: fixed;
+        top: 20px;
+        right: 20px;
+        z-index: 200;
+      }
+
+      .menu-desktop button {
+        background: none;
+        border: none;
+        font-size: 24px;
+        cursor: pointer;
+        color: #333;
+      }
+
+      .bottom-nav { display: none; }
+    }
+  </style>
+</head>
+<body>
+  <header><h1><i class="fas fa-bus"></i> URBIPASS - ADM</h1></header>
+
+  <div class="menu-desktop">
+    <button onclick="toggleMenu()"><i class="fas fa-bars"></i></button>
+  </div>
+
+  <div class="side-menu" id="sideMenu">
+    <a href="#"><i class="fas fa-home"></i> Início</a>
+    <a href="#"><i class="fas fa-map"></i> Mapa</a>
+    <a href="#"><i class="fas fa-wallet"></i> Carteira</a>
+    <a href="#"><i class="fas fa-cog"></i> Perfil</a>
+  </div>
+
+  <main class="container">
+    <div class="greeting">Boa tarde, Vitor! Para onde vamos hoje?</div>
+
+    <div class="layout-grid">
+      <div>
+        <div class="card">
+          <h3><i class="fas fa-route"></i> Ver rotas</h3>
+          <p>Veja as melhores rotas em tempo real com sugestões inteligentes.</p>
+          <img src="img/ver-rotas.png" alt="Rotas">
+        </div>
+
+        <div class="card">
+          <h3><i class="fas fa-wallet"></i> URBIPASS</h3>
+          <p>Consulte seu saldo, histórico de viagens e configure recargas.</p>
+          <img src="img/meu-urbipass.png" alt="Carteira">
+        </div>
+      </div>
+
+      <div class="map"></div>
+
+      <div>
+        <div class="card">
+          <h3><i class="fas fa-bus"></i> Meus ônibus</h3>
+          <p>Acompanhe seus ônibus favoritos com status ao vivo.</p>
+          <img src="img/meu-onibus.png" alt="Ônibus">
+        </div>
+
+
+
+        <div class="card">
+          <h3><i class="fas fa-calendar-alt"></i> Planejar</h3>
+          <p>Planeje sua próxima jornada com horários e integrações.</p>
+          <img src="img/planejar-viagem.png" alt="Planejar viagem">
+        </div>
+      </div>
+    </div>
+
+    <div class="alerts">
+      <h4>🚨 Alertas</h4>
+      <ul>
+        <li>Linha 3 está em manutenção nesta tarde.</li>
+        <li>Evento no centro – desvios nas linhas 5 e 7.</li>
+        <li>Você recebeu 10% de bônus na última recarga.</li>
+      </ul>
+    </div>
+  </main>
+
+  <div class="bottom-nav">
+    <a href="#"><i class="fas fa-home"></i><span>Início</span></a>
+    <a href="#"><i class="fas fa-map"></i><span>Mapa</span></a>
+    <a href="#"><i class="fas fa-wallet"></i><span>Carteira</span></a>
+    <a href="#"><i class="fas fa-cog"></i><span>Perfil</span></a>
+  </div>
+
+  <script>
+    function toggleMenu() {
+      document.getElementById('sideMenu').classList.toggle('open');
+    }
+  </script>
+</body>
+</html>
